@@ -1,0 +1,17 @@
+{
+  "split_seed": 46,
+  "selection_seed": -1,
+  "method": "Full",
+  "model": "RandomForest",
+  "label_fraction": 1.0,
+  "n_selected": 798,
+  "test_records": 198,
+  "coverage_cost": 0.0,
+  "selection_seconds": 0.0,
+  "mae_mpa": 3.8341989007983392,
+  "rmse_mpa": 5.1663379827307,
+  "fit_seconds": 1.194885916999965,
+  "predict_seconds": 0.025322208000034152,
+  "selection_plus_fit_seconds": 1.194885916999965,
+  "predictions_file": "predictions/split46_full_RandomForest.npz"
+}

@@ -1,0 +1,89 @@
+{
+  "protocol_version": "repo-extension-1.0",
+  "mode": "full",
+  "variant": "unique_inputs",
+  "baseline_input_hashes": {
+    "baseline_config.json": "05d9171cb10839277babd004c23644bb3c7d67c1466264303f8a8669e48d2753",
+    "grouped_split_membership.csv": "645be19da9b9a0bb4bee7fafafe11eed492800ffc6e662208de49db88941c3a2",
+    "preprocessing_checks.csv": "a0f3915d3d97491e16e07230e619699d716070077b56fe3aa1f4f084da9486c6"
+  },
+  "data_sha256": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4",
+  "features": [
+    "cement",
+    "slag",
+    "fly_ash",
+    "water",
+    "superplasticizer",
+    "coarse_aggregate",
+    "fine_aggregate",
+    "age"
+  ],
+  "group_columns": [
+    "cement",
+    "slag",
+    "fly_ash",
+    "water",
+    "superplasticizer",
+    "coarse_aggregate",
+    "fine_aggregate"
+  ],
+  "test_group_fraction": 0.2,
+  "split_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "selection_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "budgets": [
+    0.1,
+    0.25,
+    0.5
+  ],
+  "budget_rounding": "ceil(fraction * eligible_training_records)",
+  "methods": [
+    "Random",
+    "D2"
+  ],
+  "model_settings": {
+    "Ridge": {
+      "alpha": 1.0,
+      "fit_intercept": true,
+      "solver": "svd"
+    },
+    "RandomForest": {
+      "n_estimators": 300,
+      "criterion": "squared_error",
+      "max_depth": null,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": 1.0,
+      "bootstrap": true,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "GradientBoosting": {
+      "loss": "squared_error",
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "max_depth": 3,
+      "subsample": 1.0,
+      "random_state": 42
+    }
+  },
+  "scaling": "fit StandardScaler on eligible training X only; keep y in MPa",
+  "selection": "input-only; independent fresh generators; nested budget prefixes",
+  "environment": {
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.6.1"
+  }
+}

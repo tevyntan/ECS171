@@ -1,0 +1,17 @@
+{
+  "split_seed": 43,
+  "selection_seed": -1,
+  "method": "Full",
+  "model": "GradientBoosting",
+  "label_fraction": 1.0,
+  "n_selected": 843,
+  "test_records": 187,
+  "coverage_cost": 0.0,
+  "selection_seconds": 0.0,
+  "mae_mpa": 4.449057779325512,
+  "rmse_mpa": 6.008552979004044,
+  "fit_seconds": 0.11096016699999467,
+  "predict_seconds": 0.0005052499999962379,
+  "selection_plus_fit_seconds": 0.11096016699999467,
+  "predictions_file": "predictions/split43_full_GradientBoosting.npz"
+}

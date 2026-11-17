@@ -1,0 +1,6 @@
+split_seed,train_records,test_records,train_recipes,test_recipes,shared_recipes,excluded_train_records
+42,790,216,342,86,0,24
+43,810,187,342,86,0,33
+44,819,182,342,86,0,29
+45,786,214,342,86,0,30
+46,798,198,342,86,0,34

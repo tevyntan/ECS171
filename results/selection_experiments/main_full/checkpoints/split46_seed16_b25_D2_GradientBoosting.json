@@ -1,0 +1,19 @@
+{
+  "split_seed": 46,
+  "selection_seed": 16,
+  "label_fraction": 0.25,
+  "method": "D2",
+  "n_selected": 208,
+  "coverage_cost": 0.3243708412191968,
+  "selection_seconds": 0.006994625000004362,
+  "extreme_input_fraction": 0.08173076923076923,
+  "unique_selected_inputs": 208,
+  "model": "GradientBoosting",
+  "test_records": 198,
+  "mae_mpa": 4.92927932786853,
+  "rmse_mpa": 6.276351898058786,
+  "fit_seconds": 0.06182091699997727,
+  "predict_seconds": 0.0004842090000352073,
+  "selection_plus_fit_seconds": 0.06881554199998163,
+  "predictions_file": "predictions/split46_seed16_b25_D2_GradientBoosting.npz"
+}

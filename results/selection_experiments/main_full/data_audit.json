@@ -1,0 +1,11 @@
+{
+  "records": 1030,
+  "features": 8,
+  "missing_cells": 0,
+  "exact_duplicate_copies": 25,
+  "records_in_duplicate_groups": 36,
+  "distinct_recipes": 428,
+  "distinct_input_vectors": 996,
+  "data_sha256": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4",
+  "source": "https://doi.org/10.24432/C5PK67"
+}

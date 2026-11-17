@@ -1,0 +1,17 @@
+{
+  "split_seed": 43,
+  "selection_seed": -1,
+  "method": "Full",
+  "model": "Ridge",
+  "label_fraction": 1.0,
+  "n_selected": 810,
+  "test_records": 187,
+  "coverage_cost": 0.0,
+  "selection_seconds": 0.0,
+  "mae_mpa": 7.760425173668116,
+  "rmse_mpa": 9.686789530397862,
+  "fit_seconds": 0.00488779200000522,
+  "predict_seconds": 0.0005232080000041606,
+  "selection_plus_fit_seconds": 0.00488779200000522,
+  "predictions_file": "predictions/split43_full_Ridge.npz"
+}

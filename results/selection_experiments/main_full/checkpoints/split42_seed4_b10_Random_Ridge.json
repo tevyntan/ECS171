@@ -1,0 +1,19 @@
+{
+  "split_seed": 42,
+  "selection_seed": 4,
+  "label_fraction": 0.1,
+  "method": "Random",
+  "n_selected": 82,
+  "coverage_cost": 1.4070222677080846,
+  "selection_seconds": 0.00014812499999905526,
+  "extreme_input_fraction": 0.04878048780487805,
+  "unique_selected_inputs": 80,
+  "model": "Ridge",
+  "test_records": 216,
+  "mae_mpa": 8.852946318676047,
+  "rmse_mpa": 10.984520065900345,
+  "fit_seconds": 0.0031577079999998148,
+  "predict_seconds": 0.00018866599999967093,
+  "selection_plus_fit_seconds": 0.00330583299999887,
+  "predictions_file": "predictions/split42_seed4_b10_Random_Ridge.npz"
+}
