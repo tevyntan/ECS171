@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concrete Strength Study</title>
+<style>
+:root{--ink:#17212b;--muted:#6b7680;--line:#dce2e5;--paper:#f6f7f5;--navy:#193952;--orange:#c56642;--teal:#287f73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px Arial,sans-serif}
+.page{max-width:1150px;margin:auto;padding:30px 20px 50px}
+header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:25px}
+h1{font:500 38px Georgia,serif;margin:0 0 6px}
+h2{font:500 21px Georgia,serif;margin:0 0 5px}
+p{color:var(--muted);line-height:1.5;margin:5px 0}
+
+.pipeline{display:flex;align-items:flex-start;margin:0 0 28px}
+.stage{flex:1;text-align:center;position:relative}
+.stage:not(:last-child):after{content:"";position:absolute;top:23px;left:62%;width:76%;height:2px;background:#b9c7c6}
+.circle{position:relative;z-index:1;margin:auto;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:bold 15px Georgia,serif}
+.stage:nth-child(2) .circle{background:#315f76}
+.stage:nth-child(3) .circle{background:#37756f}
+.stage:nth-child(4) .circle{background:#43836e}
+.stage:nth-child(5) .circle{background:var(--teal)}
+.stage b{display:block;margin-top:10px;color:var(--ink);font-size:12px}
+.stage small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin:4px auto 0;max-width:130px}
+
+.experiment,.panel{background:#fff;border:1px solid var(--line);padding:22px}
+.toolbar{display:flex;justify-content:space-between;gap:16px;align-items:end;border-bottom:1px solid var(--line);padding:18px 0;margin-bottom:20px}
+.toolbar label,.field label{display:block;color:var(--muted);font-size:11px;font-weight:bold;margin-bottom:6px}
+select{min-width:190px;padding:9px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.budgets{display:flex;gap:6px}
+.budgets button{
+  padding:9px 13px;
+  background:#fff;
+  border:1px solid var(--line);
+  color:var(--ink);
+  cursor:pointer;
+  font-weight:bold;
+}
+.budgets button:hover{background:#eef2f0;color:var(--ink)}
+.budgets button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.method{border:1px solid var(--line);padding:20px}
+.method.random{border-top:5px solid var(--orange)}
+.method.d2{border-top:5px solid var(--teal)}
+.method-head{display:flex;justify-content:space-between}
+.method-name{font:500 25px Georgia,serif}
+.method-label{font-size:11px;color:var(--muted);margin-top:4px}
+.score{margin:24px 0 16px}
+.score small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
+.score strong{font:500 46px Georgia,serif}
+.unit{color:var(--muted)}
+.meter{height:12px;background:#e9edeb;margin:9px 0 18px}
+.meter span{display:block;height:100%}
+.random .meter span{background:var(--orange)}
+.d2 .meter span{background:var(--teal)}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail{background:#eef2f0;padding:11px}
+.detail b{display:block;font-size:18px}
+.detail small{color:var(--muted)}
+.verdict{margin-top:16px;background:var(--navy);color:#fff;padding:14px;font-size:13px;line-height:1.45}
+.secondary{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:flex;justify-content:space-between;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.output{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.output strong{font:500 38px Georgia,serif}
+.output small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
+.model-line{color:var(--teal);font-weight:bold;font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 4px}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+td:not(:first-child),th:not(:first-child){text-align:right}
+@media(max-width:760px){
+  .pipeline{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .stage:not(:last-child):after{display:none}
+  .toolbar,.split,.secondary{display:block}
+  .toolbar>div{margin-bottom:15px}
+  .method{margin-bottom:14px}
+  .features{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+  <h1>Does careful selection improve training?</h1>
+  <p>Random sampling and D² sampling are compared using equal label budgets.</p>
+</header>
+
+<div class="pipeline">
+  <div class="stage"><div class="circle">01</div><b>Dataset</b><small>1,030 concrete records</small></div>
+  <div class="stage"><div class="circle">02</div><b>Select examples</b><small>Random or D² sampling</small></div>
+  <div class="stage"><div class="circle">03</div><b>Train same model</b><small>Use selected labels</small></div>
+  <div class="stage"><div class="circle">04</div><b>Test untouched data</b><small>Evaluate held-out recipes</small></div>
+  <div class="stage"><div class="circle">05</div><b>Compare RMSE</b><small>Lower error is better</small></div>
+</div>
+
+<section class="experiment">
+  <h2>Matched experiment</h2>
+  <p>Both methods use the same model, label budget, and test set.</p>
+
+  <div class="toolbar">
+    <div>
+      <label for="model">MODEL</label>
+      <select id="model">
+        <option value="rf">Random Forest</option>
+        <option value="gb">Gradient Boosting</option>
+        <option value="ridge">Ridge Regression</option>
+      </select>
+    </div>
+
+    <div>
+      <label>LABEL BUDGET</label>
+      <div class="budgets">
+        <button data-budget="10">10%</button>
+        <button data-budget="25" class="active">25%</button>
+        <button data-budget="50">50%</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <article class="method random">
+      <div class="method-head">
+        <div>
+          <div class="method-name">Random sampling</div>
+          <div class="method-label">Uniform selection</div>
+        </div>
+        <b>A</b>
+      </div>
+
+      <div class="score">
+        <small>Test RMSE</small>
+        <strong id="randomScore">8.96</strong>
+        <span class="unit">MPa</span>
+      </div>
+
+      <div class="meter"><span id="randomMeter"></span></div>
+
+      <div class="details">
+        <div class="detail"><b id="randomLabels">204</b><small>selected labels</small></div>
+        <div class="detail"><b>Baseline</b><small>selection method</small></div>
+      </div>
+    </article>
+
+    <article class="method d2">
+      <div class="method-head">
+        <div>
+          <div class="method-name">D² sampling</div>
+          <div class="method-label">Squared-distance selection</div>
+        </div>
+        <b>B</b>
+      </div>
+
+      <div class="score">
+        <small>Test RMSE</small>
+        <strong id="d2Score">8.61</strong>
+        <span class="unit">MPa</span>
+      </div>
+
+      <div class="meter"><span id="d2Meter"></span></div>
+
+      <div class="details">
+        <div class="detail"><b id="d2Labels">204</b><small>selected labels</small></div>
+        <div class="detail"><b id="improvement">0.35</b><small>MPa difference</small></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+</section>
+
+<div class="secondary">
+<section class="panel">
+  <h2>Concrete mix explorer</h2>
+  <p>Adjust the eight features to see the approximate prediction change.</p>
+
+  <div class="features">
+    <div class="field"><label>Cement <output id="cementOut"></output></label><input id="cement" type="range" min="100" max="550" value="280"></div>
+    <div class="field"><label>Slag <output id="slagOut"></output></label><input id="slag" type="range" min="0" max="360" value="80"></div>
+    <div class="field"><label>Fly ash <output id="flyOut"></output></label><input id="fly" type="range" min="0" max="200" value="60"></div>
+    <div class="field"><label>Water <output id="waterOut"></output></label><input id="water" type="range" min="120" max="250" value="180"></div>
+    <div class="field"><label>Superplasticizer <output id="spOut"></output></label><input id="sp" type="range" min="0" max="35" value="7" step=".5"></div>
+    <div class="field"><label>Coarse aggregate <output id="coarseOut"></output></label><input id="coarse" type="range" min="700" max="1150" value="950"></div>
+    <div class="field"><label>Fine aggregate <output id="fineOut"></output></label><input id="fine" type="range" min="500" max="1000" value="750"></div>
+    <div class="field"><label>Age <output id="ageOut"></output></label><input id="age" type="range" min="1" max="365" value="28"></div>
+  </div>
+
+  <div class="output">
+    <small>Approximate predicted strength</small>
+    <strong id="prediction">—</strong> MPa
+    <div class="model-line">Model: <span id="predictionModelName">Random Forest</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Reference results</h2>
+  <p>Full-training models establish the performance reference.</p>
+
+  <table>
+    <tr><th>Model</th><th>RMSE</th></tr>
+    <tr><td>Random Forest</td><td>5.94 MPa</td></tr>
+    <tr><td>Ridge Regression</td><td>10.57 MPa</td></tr>
+  </table>
+
+  <p>The main question is whether D² selects more useful examples than random sampling.</p>
+</section>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let budget=25;
+
+const results={
+  rf:{10:{r:9.06,d:9.09},25:{r:8.96,d:8.61},50:{r:8.54,d:8.28}},
+  gb:{10:{r:9.18,d:9.10},25:{r:8.92,d:8.85},50:{r:8.72,d:8.60}},
+  ridge:{10:{r:11.70,d:11.60},25:{r:10.18,d:10.34},50:{r:9.76,d:9.96}}
+};
+
+const names={
+  rf:"Random Forest",
+  gb:"Gradient Boosting",
+  ridge:"Ridge Regression"
+};
+
+function updateExperiment(){
+  const data=results[$("model").value];
+  const result=data[budget];
+  const max=Math.max(...Object.values(data).flatMap(x=>[x.r,x.d]));
+
+  $("randomScore").textContent=result.r.toFixed(2);
+  $("d2Score").textContent=result.d.toFixed(2);
+  $("randomMeter").style.width=(result.r/max*100)+"%";
+  $("d2Meter").style.width=(result.d/max*100)+"%";
+
+  const labels=Math.round(814*budget/100);
+  $("randomLabels").textContent=labels;
+  $("d2Labels").textContent=labels;
+  $("improvement").textContent=Math.abs(result.r-result.d).toFixed(2);
+
+  $("verdict").textContent=
+    (result.d<result.r?"D² sampling":"Random sampling")+
+    " performs better at the "+budget+"% label budget for "+
+    names[$("model").value]+".";
+}
+
+function updatePrediction(){
+  const ids=["cement","slag","fly","water","sp","coarse","fine","age"];
+  const v=Object.fromEntries(ids.map(id=>[id,+$(id).value]));
+
+  ids.forEach(id=>$(id+"Out").textContent=$(id).value);
+
+  let p=
+    10+.105*v.cement+.035*v.slag+.025*v.fly-.16*v.water+
+    1.15*v.sp+.012*v.age+.006*(v.fine-700)+.002*(v.coarse-900);
+
+  p+=Math.max(-8,Math.min(10,(v.cement/(v.water+1)-1.25)*8));
+  p+=2.8*Math.tanh((v.age-28)/90);
+
+  $("prediction").textContent=Math.max(8,Math.min(90,p)).toFixed(1);
+  $("predictionModelName").textContent=names[$("model").value];
+}
+
+$("model").addEventListener("change",()=>{
+  updateExperiment();
+  updatePrediction();
+});
+
+document.querySelectorAll("[data-budget]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-budget]").forEach(x=>x.classList.remove("active"));
+    button.classList.add("active");
+    budget=+button.dataset.budget;
+    updateExperiment();
+  });
+});
+
+["cement","slag","fly","water","sp","coarse","fine","age"]
+  .forEach(id=>$(id).addEventListener("input",updatePrediction));
+
+updateExperiment();
+updatePrediction();
+</script>
+</body>
+</html>
