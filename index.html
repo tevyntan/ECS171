@@ -68,6 +68,10 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .output strong{font:500 38px Georgia,serif}
 .output small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
 .model-line{color:var(--teal);font-weight:bold;font-size:12px;margin-top:4px}
+.score .spread{margin-top:8px;text-transform:none}
+.note{font-size:12px;margin-top:12px;line-height:1.5}
+.error{background:#fff0e9;border:1px solid var(--orange);padding:14px;color:var(--ink)}
+a{color:var(--teal)}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
 td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 4px}
 th{color:var(--muted);font-size:10px;text-transform:uppercase}
@@ -91,6 +95,9 @@ td:not(:first-child),th:not(:first-child){text-align:right}
   <p>Random sampling and D² sampling are compared using equal label budgets.</p>
 </header>
 
+<p id="demoError" class="error" role="alert" hidden></p>
+<noscript><p class="error">Enable JavaScript to load the saved experiment results and trained models.</p></noscript>
+
 <div class="pipeline">
   <div class="stage"><div class="circle">01</div><b>Dataset</b><small>1,030 concrete records</small></div>
   <div class="stage"><div class="circle">02</div><b>Select examples</b><small>Random or D² sampling</small></div>
@@ -101,7 +108,8 @@ td:not(:first-child),th:not(:first-child){text-align:right}
 
 <section class="experiment">
   <h2>Matched experiment</h2>
-  <p>Both methods use the same model, label budget, and test set.</p>
+  <p>Within each split, both methods use the same model, label budget, and test set.
+  Scores average 20 selection seeds within each of five grouped splits, then average the five split means.</p>
 
   <div class="toolbar">
     <div>
@@ -134,15 +142,16 @@ td:not(:first-child),th:not(:first-child){text-align:right}
       </div>
 
       <div class="score">
-        <small>Test RMSE</small>
-        <strong id="randomScore">8.96</strong>
+        <small>Mean test RMSE</small>
+        <strong id="randomScore">—</strong>
         <span class="unit">MPa</span>
+        <small class="spread" id="randomSpread"></small>
       </div>
 
       <div class="meter"><span id="randomMeter"></span></div>
 
       <div class="details">
-        <div class="detail"><b id="randomLabels">204</b><small>selected labels</small></div>
+        <div class="detail"><b id="randomLabels">—</b><small>selected labels across splits</small></div>
         <div class="detail"><b>Baseline</b><small>selection method</small></div>
       </div>
     </article>
@@ -157,27 +166,33 @@ td:not(:first-child),th:not(:first-child){text-align:right}
       </div>
 
       <div class="score">
-        <small>Test RMSE</small>
-        <strong id="d2Score">8.61</strong>
+        <small>Mean test RMSE</small>
+        <strong id="d2Score">—</strong>
         <span class="unit">MPa</span>
+        <small class="spread" id="d2Spread"></small>
       </div>
 
       <div class="meter"><span id="d2Meter"></span></div>
 
       <div class="details">
-        <div class="detail"><b id="d2Labels">204</b><small>selected labels</small></div>
-        <div class="detail"><b id="improvement">0.35</b><small>MPa difference</small></div>
+        <div class="detail"><b id="d2Labels">—</b><small>selected labels across splits</small></div>
+        <div class="detail"><b id="improvement">—</b><small>MPa difference in means</small></div>
       </div>
     </article>
   </div>
 
-  <div class="verdict" id="verdict"></div>
+  <p class="note" id="labelCounts"></p>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <p class="note">Variation is the sample standard deviation of the five split means.
+  The holdouts overlap; these summaries do not establish statistical significance.
+  <a href="results/selection_experiments/main_full/summary.csv">Saved experiment results</a></p>
 </section>
 
 <div class="secondary">
 <section class="panel">
   <h2>Concrete mix explorer</h2>
-  <p>Adjust the eight features to see the approximate prediction change.</p>
+  <p>Adjust the eight features to predict strength using the selected trained model.
+  Ingredient amounts are in kg/m³; age is in days.</p>
 
   <div class="features">
     <div class="field"><label>Cement <output id="cementOut"></output></label><input id="cement" type="range" min="100" max="550" value="280"></div>
@@ -191,20 +206,20 @@ td:not(:first-child),th:not(:first-child){text-align:right}
   </div>
 
   <div class="output">
-    <small>Approximate predicted strength</small>
-    <strong id="prediction">—</strong> MPa
+    <small>Predicted strength</small>
+    <strong id="prediction" aria-live="polite">—</strong> MPa
     <div class="model-line">Model: <span id="predictionModelName">Random Forest</span></div>
+    <p class="note" id="predictionStatus"></p>
   </div>
 </section>
 
 <section class="panel">
   <h2>Reference results</h2>
-  <p>Full-training models establish the performance reference.</p>
+  <p>Saved full-training reference RMSE, averaged over all five splits.</p>
 
   <table>
-    <tr><th>Model</th><th>RMSE</th></tr>
-    <tr><td>Random Forest</td><td>5.94 MPa</td></tr>
-    <tr><td>Ridge Regression</td><td>10.57 MPa</td></tr>
+    <thead><tr><th>Model</th><th>Mean RMSE</th></tr></thead>
+    <tbody id="referenceResults"></tbody>
   </table>
 
   <p>The main question is whether D² selects more useful examples than random sampling.</p>
@@ -212,79 +227,9 @@ td:not(:first-child),th:not(:first-child){text-align:right}
 </div>
 </div>
 
-<script>
-const $=id=>document.getElementById(id);
-let budget=25;
-
-const results={
-  rf:{10:{r:9.06,d:9.09},25:{r:8.96,d:8.61},50:{r:8.54,d:8.28}},
-  gb:{10:{r:9.18,d:9.10},25:{r:8.92,d:8.85},50:{r:8.72,d:8.60}},
-  ridge:{10:{r:11.70,d:11.60},25:{r:10.18,d:10.34},50:{r:9.76,d:9.96}}
-};
-
-const names={
-  rf:"Random Forest",
-  gb:"Gradient Boosting",
-  ridge:"Ridge Regression"
-};
-
-function updateExperiment(){
-  const data=results[$("model").value];
-  const result=data[budget];
-  const max=Math.max(...Object.values(data).flatMap(x=>[x.r,x.d]));
-
-  $("randomScore").textContent=result.r.toFixed(2);
-  $("d2Score").textContent=result.d.toFixed(2);
-  $("randomMeter").style.width=(result.r/max*100)+"%";
-  $("d2Meter").style.width=(result.d/max*100)+"%";
-
-  const labels=Math.round(814*budget/100);
-  $("randomLabels").textContent=labels;
-  $("d2Labels").textContent=labels;
-  $("improvement").textContent=Math.abs(result.r-result.d).toFixed(2);
-
-  $("verdict").textContent=
-    (result.d<result.r?"D² sampling":"Random sampling")+
-    " performs better at the "+budget+"% label budget for "+
-    names[$("model").value]+".";
-}
-
-function updatePrediction(){
-  const ids=["cement","slag","fly","water","sp","coarse","fine","age"];
-  const v=Object.fromEntries(ids.map(id=>[id,+$(id).value]));
-
-  ids.forEach(id=>$(id+"Out").textContent=$(id).value);
-
-  let p=
-    10+.105*v.cement+.035*v.slag+.025*v.fly-.16*v.water+
-    1.15*v.sp+.012*v.age+.006*(v.fine-700)+.002*(v.coarse-900);
-
-  p+=Math.max(-8,Math.min(10,(v.cement/(v.water+1)-1.25)*8));
-  p+=2.8*Math.tanh((v.age-28)/90);
-
-  $("prediction").textContent=Math.max(8,Math.min(90,p)).toFixed(1);
-  $("predictionModelName").textContent=names[$("model").value];
-}
-
-$("model").addEventListener("change",()=>{
-  updateExperiment();
-  updatePrediction();
-});
-
-document.querySelectorAll("[data-budget]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll("[data-budget]").forEach(x=>x.classList.remove("active"));
-    button.classList.add("active");
-    budget=+button.dataset.budget;
-    updateExperiment();
-  });
-});
-
-["cement","slag","fly","water","sp","coarse","fine","age"]
-  .forEach(id=>$(id).addEventListener("input",updatePrediction));
-
-updateExperiment();
-updatePrediction();
-</script>
+<script defer src="demo/results.js"></script>
+<script defer src="demo/models.js"></script>
+<script defer src="demo/inference.js"></script>
+<script defer src="demo/app.js"></script>
 </body>
 </html>

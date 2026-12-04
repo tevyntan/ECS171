@@ -1,7 +1,35 @@
 # ECS171: Representative Training Examples
 
-Predict concrete compressive strength and later compare uniform random sampling
+Predict concrete compressive strength and compare uniform random sampling
 with the squared-distance sampling stage of k-means++ at equal label budgets.
+
+## Interactive demo
+
+Open `index.html` in a browser. Keep the `demo/` folder beside it. The demo works
+offline, including trained-model predictions; no prediction server is required.
+
+The comparison uses exports of the saved `main_full` experiment summaries:
+five grouped splits, 20 selection seeds per split, and matching label budgets.
+It displays the mean RMSE, sample SD of split means, actual label-count ranges
+and per-split counts, and matched-run win counts. The full-training reference
+table includes all three models. Source CSVs remain in
+`results/selection_experiments/main_full/`.
+
+The mix explorer uses the selected ridge, random forest, or gradient boosting
+model, with its fitted scaler. These are full-training reference models refitted
+on split seed 42's 814 training rows using the saved model settings. Changing
+the label budget updates the comparison; the explorer continues to use that
+full-training reference. The original experiments saved predictions rather than
+fitted estimators, and tree refits can differ across platforms. Export metadata
+records the maximum difference from each original saved reference prediction.
+The comparison scores always come from the original saved experiments.
+
+To rebuild the browser exports after updating the experiments, install
+`requirements.txt` and run `python scripts/build_demo.py` from this folder.
+This exports `demo/results.js`, `demo/models.js`, and Python prediction fixtures.
+Run `node --test tests/demo.test.cjs` to check every displayed score and count,
+model/budget interactions, and browser/Python prediction agreement on the dataset
+and additional input combinations. Node.js is needed only for these checks.
 
 ## Run the week 1-2 notebook
 
