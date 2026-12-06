@@ -13,9 +13,11 @@ included in this repository.
 
 ## Interactive demo
 
-Open [index.html](index.html) in a browser and keep the [demo/](demo/) folder beside
-it. The committed exports support offline viewing and prediction; no installation
-or prediction server is required.
+Open the [web demo](https://tevyntan.github.io/ECS171/) to compare the saved
+experiment results and explore concrete-strength predictions.
+
+For offline use, open [index.html](index.html) in a browser and keep the
+[demo/](demo/) folder beside it. No installation or prediction server is required.
 
 The comparison displays the original saved main-experiment results: mean RMSE,
 sample SD of split means, actual label-count ranges and per-split counts, and
